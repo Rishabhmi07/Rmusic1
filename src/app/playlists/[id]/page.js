@@ -98,7 +98,7 @@ export default function UserPlaylistDetailPage() {
       ) : (
         <div className="space-y-0.5">
           {playlist.songs.map((song) => (
-            <div key={song.id} className="flex items-center gap-2">
+            <div key={song.id} className="flex items-center gap-1 sm:gap-2">
               <div className="flex-1 min-w-0">
                 <SongCard
                   song={song}
@@ -113,7 +113,7 @@ export default function UserPlaylistDetailPage() {
                   toast.success("Removed from playlist");
                 }}
                 title="Remove from playlist"
-                className="p-2 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-[#18181b] transition-colors shrink-0"
+                className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-[#18181b] transition-colors shrink-0"
               >
                 <FaTimes className="text-xs" />
               </button>

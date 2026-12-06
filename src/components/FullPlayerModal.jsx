@@ -43,14 +43,18 @@ export default function FullPlayerModal({
   onSeek,
 }) {
   const dispatch = useDispatch();
-  const { toggleFavoriteWithSync, updateAudioQualityWithSync } =
-    useLibraryActions();
+  const {
+    toggleFavoriteWithSync,
+    updateAudioQualityWithSync,
+    setPreferLosslessWithSync,
+  } = useLibraryActions();
   const {
     currentSong,
     isPlaying,
     shuffle,
     repeat,
     audioQuality,
+    preferLossless,
     isFullPlayerOpen,
   } = useSelector((state) => state.player);
   const { favorites } = useSelector((state) => state.library);
@@ -66,12 +70,12 @@ export default function FullPlayerModal({
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#09090b] flex flex-col justify-between p-5 sm:p-8 overflow-y-auto">
-      <div className="flex items-center justify-between max-w-3xl w-full mx-auto">
+    <div className="fixed inset-0 z-50 bg-[#09090b] flex flex-col justify-between p-4 sm:p-8 overflow-y-auto">
+      <div className="flex items-center justify-between max-w-3xl w-full mx-auto gap-2">
         <button
           type="button"
           onClick={() => dispatch(setFullPlayerOpen(false))}
-          className="p-2.5 rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-200 transition-colors"
+          className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-200 transition-colors"
           aria-label="Minimize player"
         >
           <FaChevronDown className="text-xs" />
@@ -81,7 +85,7 @@ export default function FullPlayerModal({
           <button
             type="button"
             onClick={() => setShowLyrics(false)}
-            className={`px-3.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
               !showLyrics
                 ? "bg-zinc-100 text-zinc-950"
                 : "text-zinc-400 hover:text-zinc-100"
@@ -92,7 +96,7 @@ export default function FullPlayerModal({
           <button
             type="button"
             onClick={() => setShowLyrics(true)}
-            className={`px-3.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
               showLyrics
                 ? "bg-zinc-100 text-zinc-950"
                 : "text-zinc-400 hover:text-zinc-100"
@@ -104,10 +108,21 @@ export default function FullPlayerModal({
 
         <select
           aria-label="Audio quality"
-          value={audioQuality}
-          onChange={(e) => updateAudioQualityWithSync(e.target.value)}
-          className="bg-[#121214] border border-zinc-800 rounded-md px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-zinc-500"
+          value={preferLossless ? "lossless" : audioQuality}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val === "lossless") {
+              setPreferLosslessWithSync(true);
+            } else {
+              setPreferLosslessWithSync(false);
+              updateAudioQualityWithSync(val);
+            }
+          }}
+          className="bg-[#121214] border border-zinc-800 rounded-md px-2.5 min-h-[40px] text-xs text-zinc-200 focus:outline-none focus:border-zinc-500"
         >
+          <option value="lossless" className="bg-[#121214]">
+            Lossless (FLAC)
+          </option>
           <option value="320kbps" className="bg-[#121214]">
             320 kbps
           </option>
@@ -120,9 +135,9 @@ export default function FullPlayerModal({
         </select>
       </div>
 
-      <div className="flex flex-col items-center my-auto py-6 max-w-md w-full mx-auto">
+      <div className="flex flex-col items-center my-auto py-4 sm:py-6 max-w-md w-full mx-auto">
         {showLyrics ? (
-          <div className="w-full h-72 sm:h-80 overflow-y-auto px-4 py-3 rounded-lg bg-[#121214] border border-zinc-800 mb-6">
+          <div className="w-full h-64 sm:h-80 overflow-y-auto px-4 py-3 rounded-lg bg-[#121214] border border-zinc-800 mb-5 sm:mb-6">
             <LyricsContent
               song={currentSong}
               currentTime={currentTime}
@@ -130,7 +145,7 @@ export default function FullPlayerModal({
             />
           </div>
         ) : (
-          <div className="w-64 h-64 sm:w-76 sm:h-76 rounded-lg overflow-hidden border border-zinc-800 bg-[#121214] mb-8">
+          <div className="w-56 h-56 sm:w-72 sm:h-72 rounded-lg overflow-hidden border border-zinc-800 bg-[#121214] mb-6 sm:mb-8">
             <img
               src={imageUrl}
               alt={title}
@@ -139,9 +154,9 @@ export default function FullPlayerModal({
           </div>
         )}
 
-        <div className="w-full flex items-center justify-between gap-4 mb-6">
+        <div className="w-full flex items-center justify-between gap-3 mb-5 sm:mb-6">
           <div className="min-w-0">
-            <h2 className="text-xl font-semibold text-zinc-100 truncate">
+            <h2 className="text-lg sm:text-xl font-semibold text-zinc-100 truncate">
               {title}
             </h2>
             <p className="text-sm text-zinc-400 truncate mt-0.5">{artists}</p>
@@ -158,7 +173,7 @@ export default function FullPlayerModal({
                 );
               }}
               aria-label="Toggle favourite"
-              className="p-2.5 rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-200 transition-colors"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-200 transition-colors"
             >
               {isFavorite ? (
                 <FaHeart className="text-zinc-100 text-xs" />
@@ -169,15 +184,17 @@ export default function FullPlayerModal({
             <button
               type="button"
               onClick={() => dispatch(openAddToPlaylistModal(currentSong))}
-              className="p-2.5 rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-300 transition-colors"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-300 transition-colors"
               title="Add to playlist"
             >
               <FaPlus className="text-xs" />
             </button>
             <button
               type="button"
-              onClick={() => downloadSongFile(currentSong, audioQuality)}
-              className="p-2.5 rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-300 transition-colors"
+              onClick={() =>
+                downloadSongFile(currentSong, audioQuality, preferLossless)
+              }
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-zinc-300 transition-colors"
               title="Download"
             >
               <FaDownload className="text-xs" />
@@ -186,7 +203,7 @@ export default function FullPlayerModal({
         </div>
 
         {/* Seek Bar */}
-        <div className="w-full mb-6">
+        <div className="w-full mb-5 sm:mb-6">
           <input
             type="range"
             min={0}
@@ -205,11 +222,11 @@ export default function FullPlayerModal({
         </div>
 
         {/* Controls */}
-        <div className="w-full flex items-center justify-between px-2">
+        <div className="w-full flex items-center justify-between px-1 sm:px-2">
           <button
             type="button"
             onClick={() => dispatch(toggleShuffle())}
-            className={`p-2 rounded-md transition-colors ${
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md transition-colors ${
               shuffle
                 ? "text-zinc-100 bg-zinc-800"
                 : "text-zinc-500 hover:text-zinc-200"
@@ -222,7 +239,7 @@ export default function FullPlayerModal({
           <button
             type="button"
             onClick={() => dispatch(playPrev())}
-            className="p-3 rounded-md text-zinc-300 hover:text-white transition-colors"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-zinc-300 hover:text-white transition-colors"
             aria-label="Previous"
           >
             <FaStepBackward className="text-lg" />
@@ -244,7 +261,7 @@ export default function FullPlayerModal({
           <button
             type="button"
             onClick={() => dispatch(playNext())}
-            className="p-3 rounded-md text-zinc-300 hover:text-white transition-colors"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-zinc-300 hover:text-white transition-colors"
             aria-label="Next"
           >
             <FaStepForward className="text-lg" />
@@ -253,7 +270,7 @@ export default function FullPlayerModal({
           <button
             type="button"
             onClick={() => dispatch(cycleRepeat())}
-            className={`relative p-2 rounded-md transition-colors ${
+            className={`relative min-w-[40px] min-h-[40px] flex items-center justify-center rounded-md transition-colors ${
               repeat !== "off"
                 ? "text-zinc-100 bg-zinc-800"
                 : "text-zinc-500 hover:text-zinc-200"
@@ -262,7 +279,7 @@ export default function FullPlayerModal({
           >
             <FaRedo className="text-sm" />
             {repeat === "one" && (
-              <span className="absolute -top-1 -right-1 text-[9px] font-semibold bg-zinc-100 text-zinc-950 w-3.5 h-3.5 rounded-sm flex items-center justify-center">
+              <span className="absolute top-0.5 right-0.5 text-[9px] font-semibold bg-zinc-100 text-zinc-950 w-3.5 h-3.5 rounded-sm flex items-center justify-center">
                 1
               </span>
             )}
@@ -270,14 +287,14 @@ export default function FullPlayerModal({
         </div>
       </div>
 
-      <div className="max-w-3xl w-full mx-auto flex justify-center">
+      <div className="max-w-3xl w-full mx-auto flex justify-center pb-1">
         <button
           type="button"
           onClick={() => {
             dispatch(setFullPlayerOpen(false));
             dispatch(setQueueOpen(true));
           }}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-xs font-medium text-zinc-200 transition-colors"
+          className="flex items-center gap-2 px-4 min-h-[40px] rounded-lg bg-[#121214] border border-zinc-800 hover:bg-[#18181b] text-xs font-medium text-zinc-200 transition-colors"
         >
           <MdQueueMusic className="text-base text-zinc-400" />
           Queue &amp; Related

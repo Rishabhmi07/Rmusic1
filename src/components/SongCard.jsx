@@ -19,6 +19,7 @@ import {
 } from "@/redux/features/playerSlice";
 import { openAddToPlaylistModal } from "@/redux/features/librarySlice";
 import { useLibraryActions } from "@/hooks/useLibraryActions";
+import { resolveLosslessStream } from "@/services/saavnApi";
 import {
   decodeHtml,
   formatDuration,
@@ -27,12 +28,34 @@ import {
   getImageUrl,
 } from "@/lib/utils";
 
-export function downloadSongFile(song, quality = "320kbps") {
-  const url = getAudioUrl(song?.downloadUrl, quality);
+export async function downloadSongFile(
+  song,
+  quality = "320kbps",
+  preferLossless = false
+) {
+  let url = "";
+  let ext = "m4a";
+
+  if (preferLossless) {
+    const lossless = await resolveLosslessStream(song, undefined, {
+      forDownload: true,
+    });
+    if (lossless?.found && lossless?.url) {
+      url = lossless.url;
+      ext = lossless.format || "flac";
+    }
+  }
+
+  if (!url) {
+    url = getAudioUrl(song?.downloadUrl, quality);
+    ext = "m4a";
+  }
+
   if (!url) {
     toast.error("Download URL unavailable for this track");
     return;
   }
+
   const title = decodeHtml(song?.name || "track").replace(/[^\w\s-]/g, "");
   toast.promise(
     fetch(url)
@@ -44,7 +67,7 @@ export function downloadSongFile(song, quality = "320kbps") {
         const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = blobUrl;
-        a.download = `${title || "song"}.m4a`;
+        a.download = `${title || "song"}.${ext}`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -61,7 +84,7 @@ export function downloadSongFile(song, quality = "320kbps") {
 export default function SongCard({ song, queue = [], variant = "card" }) {
   const dispatch = useDispatch();
   const { toggleFavoriteWithSync } = useLibraryActions();
-  const { currentSong, isPlaying, audioQuality } = useSelector(
+  const { currentSong, isPlaying, audioQuality, preferLossless } = useSelector(
     (state) => state.player
   );
   const { favorites } = useSelector((state) => state.library);
@@ -109,13 +132,13 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
     return (
       <div
         onClick={handlePlay}
-        className={`group flex items-center justify-between gap-3 px-3 py-2 rounded-lg cursor-pointer transition-colors border ${
+        className={`group flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-3 py-2 rounded-lg cursor-pointer transition-colors border ${
           isCurrent
             ? "bg-[#18181b] border-zinc-700"
             : "border-transparent hover:bg-[#121214]"
         }`}
       >
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <div className="relative w-11 h-11 rounded-md overflow-hidden shrink-0 bg-zinc-800">
             <img
               src={imageUrl}
@@ -125,7 +148,7 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
             />
             <div
               className={`absolute inset-0 bg-black/55 flex items-center justify-center transition-opacity ${
-                isCurrent ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                isCurrent ? "opacity-100" : "opacity-0 md:group-hover:opacity-100"
               }`}
             >
               {isCurrent && isPlaying ? (
@@ -161,7 +184,7 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
           <span className="hidden sm:inline text-xs text-zinc-500 mr-2 tabular-nums">
             {formatDuration(song?.duration)}
           </span>
@@ -169,7 +192,7 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
             type="button"
             onClick={handleFavorite}
             title={isFavorite ? "Remove favourite" : "Add to favourites"}
-            className={`p-2 rounded-md hover:bg-zinc-800 transition-colors ${
+            className={`w-9 h-9 flex items-center justify-center rounded-md hover:bg-zinc-800 transition-colors ${
               isFavorite
                 ? "text-zinc-100"
                 : "text-zinc-500 hover:text-zinc-200"
@@ -185,7 +208,7 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
             type="button"
             onClick={handleAddQueue}
             title="Add to queue"
-            className="p-2 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
           >
             <MdQueueMusic className="text-base" />
           </button>
@@ -193,7 +216,7 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
             type="button"
             onClick={handleOpenPlaylist}
             title="Add to playlist"
-            className="p-2 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
           >
             <FaPlus className="text-xs" />
           </button>
@@ -201,10 +224,10 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              downloadSongFile(song, audioQuality);
+              downloadSongFile(song, audioQuality, preferLossless);
             }}
             title="Download track"
-            className="hidden sm:inline-flex p-2 rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="hidden sm:inline-flex w-9 h-9 items-center justify-center rounded-md text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
           >
             <FaDownload className="text-xs" />
           </button>
@@ -216,13 +239,13 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
   return (
     <div
       onClick={handlePlay}
-      className={`group relative rounded-lg p-3 cursor-pointer transition-colors border ${
+      className={`group relative rounded-lg p-2.5 sm:p-3 cursor-pointer transition-colors border ${
         isCurrent
           ? "bg-[#18181b] border-zinc-700"
           : "bg-[#121214] hover:bg-[#18181b] border-zinc-800/80 hover:border-zinc-700"
       }`}
     >
-      <div className="relative aspect-square w-full rounded-md overflow-hidden bg-zinc-800 mb-3">
+      <div className="relative aspect-square w-full rounded-md overflow-hidden bg-zinc-800 mb-2.5 sm:mb-3">
         <img
           src={imageUrl}
           alt={title}
@@ -236,7 +259,7 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
           className={`absolute bottom-2 right-2 w-9 h-9 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 flex items-center justify-center transition-all duration-150 ${
             isCurrent
               ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0"
+              : "opacity-100 md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0"
           }`}
         >
           {isCurrent && isPlaying ? (
@@ -249,8 +272,8 @@ export default function SongCard({ song, queue = [], variant = "card" }) {
           type="button"
           onClick={handleFavorite}
           aria-label="Toggle favourite"
-          className={`absolute top-2 right-2 w-7 h-7 rounded-md bg-zinc-950/85 border border-zinc-800 text-zinc-100 flex items-center justify-center transition-opacity ${
-            isFavorite ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          className={`absolute top-2 right-2 w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-zinc-950/85 border border-zinc-800 text-zinc-100 flex items-center justify-center transition-opacity ${
+            isFavorite ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
           }`}
         >
           {isFavorite ? (

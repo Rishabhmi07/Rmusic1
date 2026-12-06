@@ -127,9 +127,9 @@ export default function Sidebar() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Primary Mobile"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#121214] border-t border-zinc-800 h-14 px-2"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#121214] border-t border-zinc-800 pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 h-full">
+        <div className="grid grid-cols-5 h-14 px-1">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const active =
@@ -141,7 +141,7 @@ export default function Sidebar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-medium transition-colors ${
+                className={`flex flex-col items-center justify-center gap-0.5 min-h-[44px] rounded-md text-[10px] font-medium transition-colors ${
                   active
                     ? "text-zinc-100"
                     : "text-zinc-500 hover:text-zinc-300"

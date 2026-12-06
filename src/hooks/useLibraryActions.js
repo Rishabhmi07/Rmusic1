@@ -23,12 +23,14 @@ import {
 import {
   setAudioQuality,
   toggleAutoPlaySimilar,
+  setPreferLossless,
+  togglePreferLossless,
 } from "@/redux/features/playerSlice";
 
 export function useLibraryActions() {
   const dispatch = useDispatch();
   const { favorites, playlists } = useSelector((state) => state.library);
-  const { autoPlaySimilar } = useSelector((state) => state.player);
+  const { autoPlaySimilar, preferLossless } = useSelector((state) => state.player);
 
   const toggleFavoriteWithSync = async (song) => {
     if (!song?.id) return false;
@@ -147,6 +149,30 @@ export function useLibraryActions() {
     }
   };
 
+  const setPreferLosslessWithSync = (enabled) => {
+    const nextVal = Boolean(enabled);
+    dispatch(setPreferLossless(nextVal));
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem("rmusic_prefer_lossless", String(nextVal));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
+  const togglePreferLosslessWithSync = () => {
+    const nextVal = !preferLossless;
+    dispatch(togglePreferLossless());
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem("rmusic_prefer_lossless", String(nextVal));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
   return {
     toggleFavoriteWithSync,
     createPlaylistWithSync,
@@ -156,5 +182,7 @@ export function useLibraryActions() {
     updateLanguageWithSync,
     updateAudioQualityWithSync,
     toggleAutoPlayWithSync,
+    setPreferLosslessWithSync,
+    togglePreferLosslessWithSync,
   };
 }

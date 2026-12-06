@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import Hls from "hls.js";
 import {
   FaPlay,
   FaPause,
@@ -32,10 +33,11 @@ import {
   setQueueOpen,
   setLyricsOpen,
   setRelatedSongs,
+  setPreferLossless,
 } from "@/redux/features/playerSlice";
 import { addRecentlyPlayed } from "@/redux/features/librarySlice";
 import { useLibraryActions } from "@/hooks/useLibraryActions";
-import { getRelatedSongs } from "@/services/saavnApi";
+import { getRelatedSongs, resolveLosslessStream } from "@/services/saavnApi";
 import {
   decodeHtml,
   formatDuration,
@@ -51,6 +53,8 @@ export default function PlayerBar() {
   const dispatch = useDispatch();
   const { toggleFavoriteWithSync } = useLibraryActions();
   const audioRef = useRef(null);
+  const hlsRef = useRef(null);
+  const loadedUrlRef = useRef("");
   const fetchedForSong = useRef(new Set());
 
   const {
@@ -63,6 +67,7 @@ export default function PlayerBar() {
     shuffle,
     repeat,
     autoPlaySimilar,
+    preferLossless,
     audioQuality,
     isQueueOpen,
     isLyricsOpen,
@@ -72,9 +77,62 @@ export default function PlayerBar() {
 
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [streamCache, setStreamCache] = useState({});
 
-  const audioUrl = getAudioUrl(currentSong?.downloadUrl, audioQuality);
+  const saavnUrl = getAudioUrl(currentSong?.downloadUrl, audioQuality);
+  const cachedEntry = currentSong?.id ? streamCache[currentSong.id] : null;
+  const audioUrl = !currentSong?.id
+    ? ""
+    : !preferLossless
+    ? saavnUrl
+    : cachedEntry
+    ? cachedEntry.isLossless
+      ? cachedEntry.url || saavnUrl
+      : saavnUrl
+    : "";
   const isFavorite = favorites.some((f) => f.id === currentSong?.id);
+
+  // Restore lossless preference from localStorage
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("rmusic_prefer_lossless");
+      if (saved === "false") {
+        dispatch(setPreferLossless(false));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [dispatch]);
+
+  // Resolve lossless FLAC stream first for the active track when enabled
+  useEffect(() => {
+    if (!currentSong?.id || !preferLossless) return;
+    if (streamCache[currentSong.id]) return;
+
+    const controller = new AbortController();
+    let active = true;
+
+    resolveLosslessStream(currentSong, controller.signal).then((res) => {
+      if (!active) return;
+      const entry =
+        res?.found && res?.url
+          ? {
+              url: res.url,
+              isLossless: true,
+              manifest: res.manifest || "none",
+            }
+          : { url: "", isLossless: false, manifest: "none" };
+      setStreamCache((prev) => ({
+        ...prev,
+        [currentSong.id]: entry,
+      }));
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [currentSong, preferLossless, streamCache]);
 
   // Record recently played, fetch related songs for the current track, and auto-queue when needed
   useEffect(() => {
@@ -115,14 +173,85 @@ export default function PlayerBar() {
     dispatch,
   ]);
 
-  // Sync audio source and play/pause
+  const triggerFallbackToSaavn = () => {
+    if (
+      currentSong?.id &&
+      cachedEntry?.isLossless &&
+      saavnUrl &&
+      cachedEntry.url !== saavnUrl
+    ) {
+      setStreamCache((prev) => ({
+        ...prev,
+        [currentSong.id]: { url: "", isLossless: false, manifest: "none" },
+      }));
+    }
+  };
+
+  // Sync audio source (direct FLAC/M4A or HLS fMP4 FLAC) and play/pause
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !audioUrl) return;
-    if (audio.src !== audioUrl) {
-      audio.src = audioUrl;
-      audio.load();
+    if (!audio) return;
+
+    if (!audioUrl) {
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+      loadedUrlRef.current = "";
+      audio.pause();
+      return;
     }
+
+    const isHlsUrl =
+      cachedEntry?.manifest === "hls" || /\.m3u8(\?|$)/i.test(audioUrl);
+
+    if (loadedUrlRef.current !== audioUrl) {
+      loadedUrlRef.current = audioUrl;
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+
+      if (isHlsUrl) {
+        if (audio.canPlayType("application/vnd.apple.mpegurl")) {
+          audio.src = audioUrl;
+          audio.load();
+        } else if (Hls.isSupported()) {
+          const hls = new Hls({ enableWorker: true });
+          hlsRef.current = hls;
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data?.fatal) {
+              hls.destroy();
+              if (hlsRef.current === hls) hlsRef.current = null;
+              if (
+                currentSong?.id &&
+                cachedEntry?.isLossless &&
+                saavnUrl &&
+                cachedEntry.url !== saavnUrl
+              ) {
+                setStreamCache((prev) => ({
+                  ...prev,
+                  [currentSong.id]: {
+                    url: "",
+                    isLossless: false,
+                    manifest: "none",
+                  },
+                }));
+              }
+            }
+          });
+          hls.loadSource(audioUrl);
+          hls.attachMedia(audio);
+        } else {
+          audio.src = audioUrl;
+          audio.load();
+        }
+      } else {
+        audio.src = audioUrl;
+        audio.load();
+      }
+    }
+
     if (isPlaying) {
       audio.play().catch(() => {
         dispatch(setIsPlaying(false));
@@ -130,7 +259,20 @@ export default function PlayerBar() {
     } else {
       audio.pause();
     }
-  }, [audioUrl, isPlaying, dispatch]);
+  }, [audioUrl, isPlaying, cachedEntry, currentSong?.id, saavnUrl, dispatch]);
+
+  useEffect(() => {
+    return () => {
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleAudioError = () => {
+    triggerFallbackToSaavn();
+  };
 
   // Sync volume
   useEffect(() => {
@@ -171,6 +313,7 @@ export default function PlayerBar() {
         onLoadedMetadata={(e) =>
           setDuration(e.currentTarget.duration || currentSong.duration || 0)
         }
+        onError={handleAudioError}
         onEnded={handleEnded}
         className="hidden"
       />
@@ -183,7 +326,7 @@ export default function PlayerBar() {
 
       <LyricsDrawer currentTime={currentTime} onSeek={handleSeek} />
 
-      <div className="fixed bottom-14 md:bottom-0 left-0 right-0 z-30 bg-[#121214] border-t border-zinc-800 px-3 sm:px-6 py-2.5">
+      <div className="fixed bottom-14 md:bottom-0 left-0 right-0 z-30 bg-[#121214] border-t border-zinc-800 px-3 sm:px-6 py-2">
         {/* Mobile top progress indicator */}
         <div className="md:hidden w-full h-0.5 bg-zinc-800 overflow-hidden mb-2">
           <div
@@ -192,12 +335,12 @@ export default function PlayerBar() {
           />
         </div>
 
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Track Info */}
-          <div className="flex items-center gap-3 min-w-0 flex-1 md:flex-none md:w-1/3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-none md:w-1/3">
             <div
               onClick={() => dispatch(setFullPlayerOpen(true))}
-              className="relative w-11 h-11 rounded-md overflow-hidden bg-zinc-800 shrink-0 cursor-pointer group"
+              className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-md overflow-hidden bg-zinc-800 shrink-0 cursor-pointer group"
             >
               <img
                 src={imageUrl}
@@ -210,7 +353,7 @@ export default function PlayerBar() {
             </div>
             <div
               onClick={() => dispatch(setFullPlayerOpen(true))}
-              className="min-w-0 cursor-pointer"
+              className="min-w-0 flex-1 cursor-pointer"
             >
               <p className="text-sm font-medium text-zinc-100 truncate">
                 {title}
@@ -243,8 +386,8 @@ export default function PlayerBar() {
           </div>
 
           {/* Center: Playback Controls */}
-          <div className="flex flex-col items-center md:w-1/3">
-            <div className="flex items-center gap-2.5 sm:gap-4">
+          <div className="flex flex-col items-center md:w-1/3 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-4">
               <button
                 type="button"
                 onClick={() => dispatch(toggleShuffle())}
@@ -260,7 +403,7 @@ export default function PlayerBar() {
               <button
                 type="button"
                 onClick={() => dispatch(playPrev())}
-                className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 transition-colors"
+                className="hidden sm:inline-flex p-2 rounded-md text-zinc-400 hover:text-zinc-100 transition-colors"
                 aria-label="Previous"
               >
                 <FaStepBackward className="text-sm" />
@@ -268,7 +411,7 @@ export default function PlayerBar() {
               <button
                 type="button"
                 onClick={() => dispatch(togglePlayPause())}
-                className="w-9 h-9 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 flex items-center justify-center transition-colors"
+                className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 flex items-center justify-center transition-colors"
                 aria-label={isPlaying ? "Pause" : "Play"}
               >
                 {isPlaying ? (
@@ -280,7 +423,7 @@ export default function PlayerBar() {
               <button
                 type="button"
                 onClick={() => dispatch(playNext())}
-                className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 transition-colors"
+                className="w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
                 aria-label="Next"
               >
                 <FaStepForward className="text-sm" />
@@ -326,12 +469,12 @@ export default function PlayerBar() {
           </div>
 
           {/* Right: Lyrics, Queue, Download, Volume, Expand */}
-          <div className="flex items-center justify-end gap-1 sm:gap-1.5 md:w-1/3">
+          <div className="flex items-center justify-end gap-0.5 sm:gap-1.5 md:w-1/3 shrink-0">
             <button
               type="button"
               onClick={() => dispatch(setLyricsOpen(!isLyricsOpen))}
               title="Lyrics"
-              className={`p-2 rounded-md transition-colors ${
+              className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-2 rounded-md flex items-center justify-center transition-colors ${
                 isLyricsOpen
                   ? "text-zinc-100 bg-zinc-800"
                   : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
@@ -344,7 +487,7 @@ export default function PlayerBar() {
               type="button"
               onClick={() => dispatch(setQueueOpen(!isQueueOpen))}
               title="Queue & Related Songs"
-              className={`p-2 rounded-md transition-colors ${
+              className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-2 rounded-md flex items-center justify-center transition-colors ${
                 isQueueOpen
                   ? "text-zinc-100 bg-zinc-800"
                   : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
@@ -355,7 +498,7 @@ export default function PlayerBar() {
             </button>
             <button
               type="button"
-              onClick={() => downloadSongFile(currentSong, audioQuality)}
+              onClick={() => downloadSongFile(currentSong, audioQuality, preferLossless)}
               title="Download song"
               className="hidden sm:inline-flex p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
             >
@@ -393,7 +536,7 @@ export default function PlayerBar() {
               type="button"
               onClick={() => dispatch(setFullPlayerOpen(true))}
               title="Expand player"
-              className="p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+              className="hidden sm:inline-flex p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
             >
               <FaExpandAlt className="text-xs" />
             </button>

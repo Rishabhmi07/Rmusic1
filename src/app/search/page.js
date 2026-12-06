@@ -111,16 +111,16 @@ function SearchContent() {
   return (
     <div className="space-y-6">
       <div className="pb-5 border-b border-zinc-800">
-        <h1 className="text-xl sm:text-2xl font-semibold text-zinc-100 tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-semibold text-zinc-100 tracking-tight truncate">
           Results for &ldquo;{query}&rdquo;
         </h1>
-        <div className="inline-flex flex-wrap gap-1 mt-4 p-1 bg-[#121214] border border-zinc-800 rounded-lg">
+        <div className="flex sm:inline-flex overflow-x-auto no-scrollbar max-w-full gap-1 mt-4 p-1 bg-[#121214] border border-zinc-800 rounded-lg">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === tab.id
                   ? "bg-zinc-100 text-zinc-950"
                   : "text-zinc-400 hover:text-zinc-100"
@@ -171,7 +171,7 @@ function SearchContent() {
                 <h2 className="text-base font-semibold text-zinc-100 mb-3">
                   Albums
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                   {(activeTab === "all"
                     ? results.albums.slice(0, 5)
                     : results.albums
@@ -188,7 +188,7 @@ function SearchContent() {
                 <h2 className="text-base font-semibold text-zinc-100 mb-3">
                   Playlists
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                   {(activeTab === "all"
                     ? results.playlists.slice(0, 5)
                     : results.playlists
@@ -205,7 +205,7 @@ function SearchContent() {
                 <h2 className="text-base font-semibold text-zinc-100 mb-3">
                   Artists
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                   {(activeTab === "all"
                     ? results.artists.slice(0, 5)
                     : results.artists

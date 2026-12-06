@@ -161,10 +161,10 @@ export default function LyricsDrawer({ currentTime = 0, onSeek }) {
       onClick={() => dispatch(setLyricsOpen(false))}
     >
       <aside
-        className="w-full max-w-md bg-[#09090b] border-l border-zinc-800 h-full flex flex-col pb-24"
+        className="w-full max-w-md bg-[#09090b] sm:border-l border-zinc-800 h-full flex flex-col pb-36 md:pb-24"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-zinc-800">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-zinc-100 truncate">
               {currentSong ? decodeHtml(currentSong.name) : "Lyrics"}
@@ -176,14 +176,14 @@ export default function LyricsDrawer({ currentTime = 0, onSeek }) {
           <button
             type="button"
             onClick={() => dispatch(setLyricsOpen(false))}
-            className="p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] shrink-0 transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] shrink-0 transition-colors"
             aria-label="Close lyrics"
           >
             <FaTimes className="text-xs" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-3">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-3">
           <LyricsContent
             song={currentSong}
             currentTime={currentTime}

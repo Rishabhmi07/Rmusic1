@@ -10,6 +10,7 @@ const initialState = {
   shuffle: false,
   repeat: "off", // "off" | "all" | "one"
   autoPlaySimilar: true,
+  preferLossless: true,
   audioQuality: "320kbps",
   isFullPlayerOpen: false,
   isQueueOpen: false,
@@ -156,6 +157,12 @@ const playerSlice = createSlice({
     setAudioQuality: (state, action) => {
       state.audioQuality = action.payload;
     },
+    setPreferLossless: (state, action) => {
+      state.preferLossless = Boolean(action.payload);
+    },
+    togglePreferLossless: (state) => {
+      state.preferLossless = !state.preferLossless;
+    },
     setFullPlayerOpen: (state, action) => {
       state.isFullPlayerOpen = Boolean(action.payload);
     },
@@ -191,6 +198,8 @@ export const {
   cycleRepeat,
   toggleAutoPlaySimilar,
   setAudioQuality,
+  setPreferLossless,
+  togglePreferLossless,
   setFullPlayerOpen,
   setQueueOpen,
   setLyricsOpen,

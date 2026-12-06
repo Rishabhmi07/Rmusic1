@@ -218,3 +218,34 @@ export async function getHomeData(language = "hindi") {
     artists: topArtistsRes?.results || [],
   };
 }
+
+export async function resolveLosslessStream(
+  song,
+  signal,
+  { forDownload = false } = {}
+) {
+  if (!song?.name) return { found: false, url: null };
+  try {
+    const artist =
+      song.artists?.primary?.map((a) => a.name).join(", ") ||
+      song.primaryArtists ||
+      song.artist ||
+      "";
+    const res = await axios.get("/api/lossless", {
+      params: {
+        title: song.name,
+        artist,
+        duration: Number(song.duration) || 0,
+        quality: "lossless",
+        ...(forDownload ? { forDownload: "1" } : {}),
+      },
+      signal,
+      timeout: 8500,
+    });
+    return res?.data?.found && res?.data?.url
+      ? res.data
+      : { found: false, url: null };
+  } catch {
+    return { found: false, url: null };
+  }
+}

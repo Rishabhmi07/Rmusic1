@@ -32,12 +32,13 @@ export default function SettingsPage() {
     updateLanguageWithSync,
     updateAudioQualityWithSync,
     toggleAutoPlayWithSync,
+    togglePreferLosslessWithSync,
   } = useLibraryActions();
 
   const { selectedLanguage, playlists, favorites } = useSelector(
     (state) => state.library
   );
-  const { audioQuality, autoPlaySimilar } = useSelector(
+  const { audioQuality, autoPlaySimilar, preferLossless } = useSelector(
     (state) => state.player
   );
 
@@ -179,11 +180,40 @@ export default function SettingsPage() {
       <section className="pt-8 border-t border-zinc-800 space-y-5">
         <h2 className="text-base font-semibold text-zinc-100">Playback</h2>
 
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-zinc-200">
+              Lossless audio (FLAC)
+            </p>
+            <p className="text-xs text-zinc-500">
+              Try lossless first when available, then fall back to standard stream
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={togglePreferLosslessWithSync}
+            aria-label="Toggle lossless audio"
+            className={`w-10 h-5 rounded-md transition-colors p-0.5 shrink-0 ${
+              preferLossless ? "bg-zinc-100" : "bg-zinc-800"
+            }`}
+          >
+            <div
+              className={`w-4 h-4 rounded-sm transition-transform ${
+                preferLossless
+                  ? "translate-x-5 bg-zinc-950"
+                  : "translate-x-0 bg-zinc-400"
+              }`}
+            />
+          </button>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-medium text-zinc-200">Audio quality</p>
+            <p className="text-sm font-medium text-zinc-200">
+              Fallback audio quality
+            </p>
             <p className="text-xs text-zinc-500">
-              Streaming and download bitrate
+              Bitrate used when lossless is disabled or unavailable
             </p>
           </div>
           <select

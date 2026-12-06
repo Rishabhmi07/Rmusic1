@@ -88,29 +88,29 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Featured Track */}
       {loading ? (
-        <div className="h-44 sm:h-52 rounded-lg bg-[#121214] border border-zinc-800 animate-pulse" />
+        <div className="h-40 sm:h-52 rounded-lg bg-[#121214] border border-zinc-800 animate-pulse" />
       ) : heroSong ? (
         <section
           onMouseEnter={() => setHeroPaused(true)}
           onMouseLeave={() => setHeroPaused(false)}
-          className="rounded-lg bg-[#121214] border border-zinc-800 p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center gap-6"
+          className="rounded-lg bg-[#121214] border border-zinc-800 p-4 sm:p-7 grid grid-cols-[80px_1fr] sm:grid-cols-[144px_1fr] gap-x-3.5 gap-y-4 sm:gap-x-6 sm:gap-y-0 items-center"
         >
           <img
             src={getImageUrl(heroSong.image, "500x500")}
             alt={decodeHtml(heroSong.name)}
-            className="w-28 h-28 sm:w-36 sm:h-36 rounded-md object-cover border border-zinc-800 bg-zinc-800 shrink-0"
+            className="col-start-1 row-start-1 sm:row-span-2 w-20 h-20 sm:w-36 sm:h-36 rounded-md object-cover border border-zinc-800 bg-zinc-800 shrink-0"
           />
-          <div className="min-w-0 flex-1 w-full">
-            <div className="flex items-center justify-between gap-3 mb-1.5">
-              <p className="text-xs font-medium text-zinc-400 capitalize truncate">
+          <div className="col-start-2 row-start-1 min-w-0 w-full">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <p className="text-[11px] sm:text-xs font-medium text-zinc-400 capitalize truncate">
                 Trending in {selectedLanguage}
               </p>
               {trendingSongs.length > 1 && (
                 <div className="flex items-center gap-1 shrink-0">
-                  <span className="text-xs text-zinc-500 tabular-nums mr-1.5">
+                  <span className="hidden xs:inline text-xs text-zinc-500 tabular-nums mr-1">
                     {safeHeroIndex + 1} / {trendingSongs.length}
                   </span>
                   <button
@@ -123,7 +123,7 @@ export default function HomePage() {
                       )
                     }
                     aria-label="Previous featured track"
-                    className="w-7 h-7 rounded-md bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
+                    className="w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
                   >
                     <FaChevronLeft className="text-[10px]" />
                   </button>
@@ -133,7 +133,7 @@ export default function HomePage() {
                       setHeroIndex((prev) => (prev + 1) % trendingSongs.length)
                     }
                     aria-label="Next featured track"
-                    className="w-7 h-7 rounded-md bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
+                    className="w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
                   >
                     <FaChevronRight className="text-[10px]" />
                   </button>
@@ -142,39 +142,39 @@ export default function HomePage() {
                     onClick={handleShuffleFeatured}
                     aria-label="Shuffle featured track"
                     title="Next random track"
-                    className="w-7 h-7 rounded-md bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
+                    className="w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-100 flex items-center justify-center transition-colors"
                   >
                     <FaRandom className="text-[10px]" />
                   </button>
                 </div>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight truncate">
+            <h1 className="text-lg sm:text-3xl font-semibold text-zinc-100 tracking-tight truncate">
               {decodeHtml(heroSong.name)}
             </h1>
-            <p className="text-sm text-zinc-400 mt-1 truncate">
+            <p className="text-xs sm:text-sm text-zinc-400 mt-0.5 sm:mt-1 truncate">
               {getArtistNames(heroSong)}
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() =>
-                  dispatch(playSong({ song: heroSong, queue: trendingSongs }))
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-sm transition-colors whitespace-nowrap"
-              >
-                <FaPlay className="text-xs" />
-                Play now
-              </button>
-              <button
-                type="button"
-                onClick={handleShufflePlay}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-sm font-medium transition-colors whitespace-nowrap"
-              >
-                <FaRandom className="text-xs text-zinc-400" />
-                Shuffle mix ({trendingSongs.length})
-              </button>
-            </div>
+          </div>
+          <div className="col-span-2 sm:col-span-1 sm:col-start-2 sm:row-start-2 flex flex-wrap items-center gap-2 sm:gap-2.5 sm:mt-4">
+            <button
+              type="button"
+              onClick={() =>
+                dispatch(playSong({ song: heroSong, queue: trendingSongs }))
+              }
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 min-h-[40px] rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-sm transition-colors whitespace-nowrap"
+            >
+              <FaPlay className="text-xs" />
+              Play now
+            </button>
+            <button
+              type="button"
+              onClick={handleShufflePlay}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 min-h-[40px] rounded-lg bg-[#18181b] hover:bg-zinc-800 border border-zinc-800 text-zinc-200 text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <FaRandom className="text-xs text-zinc-400" />
+              Shuffle mix ({trendingSongs.length})
+            </button>
           </div>
         </section>
       ) : null}

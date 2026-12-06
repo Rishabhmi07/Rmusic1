@@ -59,11 +59,13 @@ export default function RootLayout({ children }) {
               <Sidebar />
               <div className="flex-1 flex flex-col min-w-0 bg-[#09090b]">
                 <Suspense
-                  fallback={<div className="h-16 border-b border-zinc-800" />}
+                  fallback={
+                    <div className="h-14 sm:h-16 border-b border-zinc-800" />
+                  }
                 >
                   <Navbar />
                 </Suspense>
-                <main className="flex-1 px-4 sm:px-8 py-6 pb-36 md:pb-28 max-w-6xl w-full mx-auto">
+                <main className="flex-1 px-3.5 sm:px-8 py-4 sm:py-6 pb-36 md:pb-28 max-w-6xl w-full mx-auto">
                   {children}
                 </main>
               </div>

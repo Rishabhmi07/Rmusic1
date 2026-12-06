@@ -75,10 +75,10 @@ export default function QueueDrawer() {
       onClick={() => dispatch(setQueueOpen(false))}
     >
       <aside
-        className="w-full max-w-sm bg-[#09090b] border-l border-zinc-800 h-full flex flex-col pb-24"
+        className="w-full max-w-sm bg-[#09090b] sm:border-l border-zinc-800 h-full flex flex-col pb-36 md:pb-24"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-zinc-800">
           <div>
             <h3 className="text-base font-semibold text-zinc-100">Queue</h3>
             <p className="text-xs text-zinc-500 tabular-nums">
@@ -90,7 +90,7 @@ export default function QueueDrawer() {
               <button
                 type="button"
                 onClick={() => dispatch(clearQueue())}
-                className="text-xs text-zinc-400 hover:text-zinc-100 px-2.5 py-1.5 rounded-md hover:bg-[#18181b] transition-colors"
+                className="text-xs text-zinc-400 hover:text-zinc-100 px-2.5 py-1.5 min-h-[36px] rounded-md hover:bg-[#18181b] transition-colors"
               >
                 Clear
               </button>
@@ -98,7 +98,7 @@ export default function QueueDrawer() {
             <button
               type="button"
               onClick={() => dispatch(setQueueOpen(false))}
-              className="p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors"
               aria-label="Close queue"
             >
               <FaTimes className="text-xs" />
@@ -106,7 +106,7 @@ export default function QueueDrawer() {
           </div>
         </div>
 
-        <div className="px-5 py-3 border-b border-zinc-800 flex items-center justify-between bg-[#121214]">
+        <div className="px-4 sm:px-5 py-3 border-b border-zinc-800 flex items-center justify-between bg-[#121214]">
           <span className="text-xs text-zinc-300">Auto-queue related tracks</span>
           <button
             type="button"
@@ -164,7 +164,7 @@ export default function QueueDrawer() {
                           className={`absolute inset-0 bg-black/55 flex items-center justify-center ${
                             isCurrent
                               ? "opacity-100"
-                              : "opacity-0 group-hover:opacity-100"
+                              : "opacity-0 md:group-hover:opacity-100"
                           }`}
                         >
                           {isCurrent && isPlaying ? (
@@ -189,7 +189,7 @@ export default function QueueDrawer() {
                           dispatch(removeFromQueue(song.id));
                         }}
                         title="Remove from queue"
-                        className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-500 hover:text-zinc-100 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                       >
                         <FaTrash className="text-xs" />
                       </button>
@@ -213,7 +213,7 @@ export default function QueueDrawer() {
                   type="button"
                   onClick={handleRefreshRelated}
                   title="Refresh related songs"
-                  className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-[#18181b] transition-colors shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-[#18181b] transition-colors shrink-0"
                 >
                   <FaSyncAlt
                     className={`text-xs ${refreshing ? "animate-spin" : ""}`}
@@ -248,7 +248,7 @@ export default function QueueDrawer() {
                           alt={decodeHtml(song.name)}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 md:group-hover:opacity-100 transition-opacity">
                           <FaPlay className="text-zinc-100 text-xs ml-0.5" />
                         </div>
                       </div>
@@ -268,7 +268,7 @@ export default function QueueDrawer() {
                           toast.success(`Added "${decodeHtml(song.name)}" to queue`);
                         }}
                         title="Add to queue"
-                        className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors shrink-0"
+                        className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors shrink-0"
                       >
                         <FaPlus className="text-xs" />
                       </button>

@@ -29,10 +29,10 @@ export default function MediaCard({ item, type = "album" }) {
   return (
     <Link
       href={href}
-      className="group block bg-[#121214] hover:bg-[#18181b] border border-zinc-800/80 hover:border-zinc-700 rounded-lg p-3 transition-colors"
+      className="group block bg-[#121214] hover:bg-[#18181b] border border-zinc-800/80 hover:border-zinc-700 rounded-lg p-2.5 sm:p-3 transition-colors"
     >
       <div
-        className={`relative aspect-square w-full overflow-hidden bg-zinc-800 mb-3 ${
+        className={`relative aspect-square w-full overflow-hidden bg-zinc-800 mb-2.5 sm:mb-3 ${
           isArtist ? "rounded-full" : "rounded-md"
         }`}
       >
@@ -43,7 +43,7 @@ export default function MediaCard({ item, type = "album" }) {
           loading="lazy"
         />
         {!isArtist && (
-          <div className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-zinc-100 text-zinc-950 flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150">
+          <div className="absolute bottom-2 right-2 w-9 h-9 rounded-full bg-zinc-100 text-zinc-950 flex items-center justify-center opacity-100 md:opacity-0 md:translate-y-1 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-150">
             <FaPlay className="text-xs ml-0.5" />
           </div>
         )}

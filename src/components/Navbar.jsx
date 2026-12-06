@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   FaSearch,
   FaTimes,
-  FaCog,
   FaPlay,
   FaArrowRight,
 } from "react-icons/fa";
@@ -149,8 +148,8 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-[#09090b] border-b border-zinc-800 px-4 sm:px-8 h-16 flex items-center">
-      <div className="flex items-center justify-between gap-4 max-w-6xl w-full mx-auto">
+    <header className="sticky top-0 z-30 bg-[#09090b] border-b border-zinc-800 px-3 sm:px-8 h-14 sm:h-16 flex items-center">
+      <div className="flex items-center justify-between gap-2.5 sm:gap-4 max-w-6xl w-full mx-auto">
         <Link href="/" className="md:hidden shrink-0">
           <BrandLogo compact />
         </Link>
@@ -158,7 +157,7 @@ export default function Navbar() {
         <form
           ref={formRef}
           onSubmit={handleSubmit}
-          className="relative flex-1 max-w-md"
+          className="relative flex-1 min-w-0 max-w-md"
         >
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none" />
           <input
@@ -172,8 +171,8 @@ export default function Navbar() {
               setDraft(e.target.value);
               setIsOpen(true);
             }}
-            placeholder="Search songs, albums, artists..."
-            className="w-full pl-9 pr-8 py-2 rounded-lg bg-[#121214] border border-zinc-800 focus:border-zinc-500 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none transition-colors"
+            placeholder="Search music..."
+            className="w-full pl-8 sm:pl-9 pr-8 py-2 min-h-[40px] rounded-lg bg-[#121214] border border-zinc-800 focus:border-zinc-500 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none transition-colors"
           />
           {query && (
             <button
@@ -183,7 +182,7 @@ export default function Navbar() {
                 setIsOpen(true);
               }}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 p-1 transition-colors"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 w-8 h-8 flex items-center justify-center transition-colors"
             >
               <FaTimes className="text-xs" />
             </button>
@@ -191,7 +190,7 @@ export default function Navbar() {
 
           {/* Live Search Suggestions Dropdown */}
           {isOpen && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 rounded-lg bg-[#121214] border border-zinc-800 overflow-hidden z-50">
+            <div className="fixed left-3 right-3 top-[60px] sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-1.5 rounded-lg bg-[#121214] border border-zinc-800 overflow-hidden z-50">
               {trimmedQuery.length < 2 ? (
                 <div className="p-3.5">
                   <p className="text-xs font-medium text-zinc-500 mb-2.5">
@@ -297,7 +296,7 @@ export default function Navbar() {
             aria-label="Music Language"
             value={selectedLanguage}
             onChange={(e) => updateLanguageWithSync(e.target.value)}
-            className="bg-[#121214] border border-zinc-800 hover:border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-zinc-500 cursor-pointer transition-colors"
+            className="hidden md:block bg-[#121214] border border-zinc-800 hover:border-zinc-700 rounded-lg px-2.5 py-1.5 text-sm text-zinc-200 focus:outline-none focus:border-zinc-500 cursor-pointer transition-colors"
           >
             {LANGUAGES.map((lang) => (
               <option
@@ -315,20 +314,20 @@ export default function Navbar() {
               <Link
                 href="/settings"
                 title={user.displayName || user.email || "Account"}
-                className="flex items-center gap-2 px-2 py-1 rounded-lg bg-[#121214] border border-zinc-800 hover:bg-[#18181b] transition-colors"
+                className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 min-h-[40px] min-w-[40px] justify-center rounded-lg bg-[#121214] border border-zinc-800 hover:bg-[#18181b] transition-colors"
               >
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt={user.displayName || "User"}
-                    className="w-6 h-6 rounded-full object-cover"
+                    className="w-7 h-7 sm:w-6 sm:h-6 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="w-6 h-6 rounded-full bg-zinc-800 text-zinc-200 text-xs font-medium flex items-center justify-center">
+                  <span className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-zinc-800 text-zinc-200 text-xs font-medium flex items-center justify-center">
                     {(user.displayName || user.email || "U")[0].toUpperCase()}
                   </span>
                 )}
-                <span className="hidden sm:inline text-xs font-medium text-zinc-200 max-w-[100px] truncate pr-1">
+                <span className="hidden sm:inline text-xs font-medium text-zinc-200 max-w-[100px] truncate pr-0.5">
                   {user.displayName?.split(" ")[0] || "Account"}
                 </span>
               </Link>
@@ -336,20 +335,11 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={signInWithGoogle}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-medium transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center px-3 py-2 min-h-[40px] rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-medium transition-colors whitespace-nowrap"
               >
                 <span>Sign in</span>
               </button>
             ))}
-
-          <Link
-            href="/settings"
-            title="Settings"
-            className="p-2 rounded-lg bg-[#121214] border border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors"
-            aria-label="Settings"
-          >
-            <FaCog className="text-sm" />
-          </Link>
         </div>
       </div>
     </header>

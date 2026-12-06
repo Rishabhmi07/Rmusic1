@@ -63,7 +63,7 @@ export default function PlaylistModal() {
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-md bg-[#121214] border border-zinc-800 rounded-lg p-6"
+        className="w-full max-w-md bg-[#121214] border border-zinc-800 rounded-lg p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -74,7 +74,7 @@ export default function PlaylistModal() {
             type="button"
             onClick={handleClose}
             aria-label="Close modal"
-            className="p-2 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b] transition-colors"
           >
             <FaTimes className="text-xs" />
           </button>
@@ -138,7 +138,7 @@ export default function PlaylistModal() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Playlist name"
-            className="w-full px-3 py-2 rounded-md bg-[#09090b] border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+            className="w-full px-3 py-2 min-h-[40px] rounded-md bg-[#09090b] border border-zinc-800 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
             autoFocus
           />
           <input
@@ -146,11 +146,11 @@ export default function PlaylistModal() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Description (optional)"
-            className="w-full px-3 py-2 rounded-md bg-[#09090b] border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+            className="w-full px-3 py-2 min-h-[40px] rounded-md bg-[#09090b] border border-zinc-800 text-base sm:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
           />
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-sm transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-2.5 min-h-[42px] rounded-md bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-sm transition-colors"
           >
             <FaPlus className="text-xs" />
             Create playlist
