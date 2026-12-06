@@ -1,11 +1,37 @@
-<div align="center">
+# Rmusic
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A minimal music streaming web application built with Next.js, React, Redux Toolkit, Tailwind CSS, and Firebase.
 
-  <h1>Built with AI Studio</h2>
+## Features
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- Stream music, albums, playlists, and artist discographies
+- Live search with instant autocomplete suggestions
+- Synced and plain song lyrics
+- Playback queue with related track recommendations and auto-queue
+- Favourites, custom playlists, and JSON library import/export
+- Google Sign-In with Cloud Firestore sync across devices
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Local Development
 
-</div>
+1. Install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+2. Configure environment variables in `.env.local` (see `.env.example` for the available keys).
+
+3. Start the development server:
+
+   ```sh
+   npm run dev
+   ```
+
+4. Open `http://localhost:3000` in your browser.
+
+## Scripts
+
+- `npm run dev` — Start development server on port 3000
+- `npm run build` — Build production bundle
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint across `src/`

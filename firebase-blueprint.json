@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and playback settings",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "audioQuality": {
+          "type": "string",
+          "enum": ["320kbps", "160kbps", "96kbps"]
+        },
+        "autoPlaySimilar": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "preferredLanguage", "audioQuality", "autoPlaySimilar", "createdAt", "updatedAt"]
+    },
+    "FavoriteSong": {
+      "title": "FavoriteSong",
+      "description": "A song saved to a user's favourites",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "artistNames": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "albumName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "albumId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "duration": {
+          "type": "number"
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "audioUrl320": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "audioUrl160": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "audioUrl96": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "artistNames", "duration", "imageUrl", "audioUrl320", "addedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "A user-created custom playlist",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "songCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "songCount", "createdAt", "updatedAt"]
+    },
+    "PlaylistTrack": {
+      "title": "PlaylistTrack",
+      "description": "A track stored inside a user's playlist",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playlistId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "artistNames": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "albumName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "albumId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "duration": {
+          "type": "number"
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "audioUrl320": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "audioUrl160": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "audioUrl96": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "playlistId", "ownerId", "name", "artistNames", "duration", "imageUrl", "audioUrl320", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and settings document, readable and writable only by the owner."
+    },
+    "/users/{userId}/favorites/{songId}": {
+      "schema": { "$ref": "#/entities/FavoriteSong" },
+      "description": "User favourite songs subcollection."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "User custom playlists metadata subcollection."
+    },
+    "/users/{userId}/playlists/{playlistId}/tracks/{songId}": {
+      "schema": { "$ref": "#/entities/PlaylistTrack" },
+      "description": "Tracks belonging to a specific user playlist."
+    }
+  }
+}
